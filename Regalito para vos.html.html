@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Todo lo que me gusta de ti — Frasco</title>
+
+<style>
+:root{
+  --paper:#fff9f2;
+  --ink:#3a1f3d;
+  --lavender:#b497d6;
+  --red:#a8324a;
+}
+
+html,body{
+  margin:0;
+  height:100%;
+  font-family: 'Palatino Linotype','Book Antiqua',Palatino,serif;
+  background:linear-gradient(180deg,#7a1f2d,#a8324a,#5a1521);
+}
+
+.wrap{
+  min-height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:32px;
+}
+
+.card{
+  width:960px;
+  max-width:96%;
+  background:var(--paper);
+  border-radius:18px;
+  box-shadow:0 14px 40px rgba(80,40,90,.25);
+  padding:32px;
+}
+
+h1{
+  margin:0;
+  font-size:32px;
+  color:var(--red);
+}
+
+.lead{
+  margin-top:6px;
+  color:#5a3a66;
+}
+
+.dedication{
+  margin-top:10px;
+  font-style:italic;
+  color:#6b4c7a;
+}
+
+.jar-area{
+  display:flex;
+  gap:30px;
+  margin-top:26px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+.jar{
+  flex:0 0 320px;
+  display:flex;
+  justify-content:center;
+}
+
+.jar-illustration{
+  width:260px;
+  height:360px;
+  border-radius:28px;
+  background:
+    radial-gradient(circle at 50% 30%,rgba(255,255,255,.9),rgba(255,255,255,.2) 40%),
+    linear-gradient(180deg,#fffdf9,#f1e6d6);
+  border:4px solid rgba(180,150,214,.35);
+  box-shadow:inset 0 8px 26px rgba(180,150,214,.2);
+  position:relative;
+  overflow:hidden;
+}
+
+.envelopes{
+  position:absolute;
+  inset:0;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  grid-template-rows:repeat(10,1fr);
+  gap:6px;
+  padding:12px;
+}
+
+.envelope{
+  background:rgba(255,245,252,.95);
+  border-radius:6px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-size:18px;
+  box-shadow:0 2px 6px rgba(0,0,0,.15);
+  transition:.3s;
+}
+
+.envelope:hover{
+  transform:scale(1.2);
+}
+
+.envelope.opened{
+  opacity:.3;
+  pointer-events:none;
+  transform:scale(.9);
+}
+
+.controls{
+  flex:1;
+  min-width:300px;
+}
+
+button{
+  background:linear-gradient(180deg,var(--lavender),var(--red));
+  color:white;
+  border:0;
+  padding:12px 18px;
+  border-radius:12px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 6px 18px rgba(168,50,74,.35);
+}
+
+.msg-panel{
+  margin-top:18px;
+  background:linear-gradient(180deg,#fff,#f5eefb);
+  border-radius:16px;
+  padding:22px;
+  min-height:240px;
+  box-shadow:inset 0 2px 0 rgba(0,0,0,.03);
+}
+
+.message{
+  font-size:18px;
+  line-height:1.6;
+  color:var(--ink);
+  white-space:pre-wrap;
+}
+
+.meta{
+  margin-top:14px;
+  font-size:13px;
+  color:#6a5078;
+}
+
+footer{
+  margin-top:24px;
+  text-align:center;
+  font-size:13px;
+  color:#6a5078;
+}
+
+.hearts{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+
+.heart{
+  position:absolute;
+  bottom:-20px;
+  font-size:14px;
+  opacity:.7;
+  animation: floatUp linear infinite;
+  color: rgba(168,50,74,.75);
+}
+
+@keyframes floatUp{
+  0%{
+    transform:translateY(0) scale(.8);
+    opacity:0;
+  }
+  10%{ opacity:.6; }
+  100%{
+    transform:translateY(-380px) scale(1.4);
+    opacity:0;
+  }
+}
+
+</style>
+</head>
+
+<body>
+<div class="wrap">
+<div class="card">
+
+<h1>SOLAMENTE SHAIEL, TODO LO QUE PIENSO SOBRE VOS</h1>
+<p class="lead">Un frasco virtual para <strong>ti</strong></p>
+<div class="dedication">«Cincuenta razones. Todas llevan a vos.»</div>
+
+<div class="jar-area">
+
+<div class="jar">
+  <div class="jar-illustration">
+    <div class="hearts"></div>
+    <div class="envelopes" id="envelopes"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="resetBtn">Reiniciar cartas</button>
+
+  <div class="msg-panel">
+    <div class="message" id="message">
+      Toca un sobre y leé lo que me gusta de vos.
+    </div>
+    <div class="meta" id="count">Cartas restantes: 50</div>
+  </div>
+</div>
+
+</div>
+
+<footer>
+Creado con cariño por Sebastian ❤️
+</footer>
+
+</div>
+</div>
+
+<script>
+const messages = [
+`Tus anteojos rojos me provocan ganas imposibles de controlar.`,
+`Quiero ser el frío que te obligue a buscar mi abrazo para calentarte.`,
+`Tu mirada tiene un brillo pícaro que me invita a descubrir qué esconde.`,
+`Tus labios en la pantalla me tientan a cruzar la distancia ya mismo.`,
+`Quiero ser el calor que sientas cuando el frío te roce la piel.`,
+`Ojalá pronto pueda susurrarte al oído lo mucho que me provocas.`,
+`Quiero ser el motivo de que te muerdas el labio sin darte cuenta.`,
+`Quiero pasar de imaginar tu calor a sentirlo contra mi pecho.`,
+`Me gusta cómo existís, como si el mundo necesitara exactamente eso.`,
+`Tu risa en silencio debe ser el sonido más lindo que aún no escuché.`,
+`Quiero ser la razón de que sonrías mirando el celular.`,
+`Tu mirada mezcla dulzura y travesura como nadie.`,
+`Tus labios en la pantalla me piden un beso que aún no llega.`,
+`La distancia me enseña paciencia, pero también ganas.`,
+`Imagino tu voz diciendo mi nombre y ya me gana la sonrisa.`,
+`Quiero pasar del “te imagino” al “te tengo”.`,
+`Ojalá pronto mis manos dejen de imaginarte y empiecen a recordarte.`,
+`Invierno + vos cerca = la ecuación perfecta que todavía no resolví.`,
+`Quiero verte sonreír en persona, sin wifi de por medio.`,
+`No sé en qué momento pasaste de “me cae bien” a “no quiero alejarme”.`,
+`Pensarte es suave, silencioso y adictivo.`,
+`No sé cómo pasó, pero ya no quiero un mundo donde no estés vos.`,
+`Me atrapaste con esa mezcla de ternura y travesura que solo vos tenés.`,
+`Tu abrazo es el lugar donde quiero envejecer.`,
+`No sé desde qué segundo exacto empezaste a ocuparme el pecho entero, pero ahora no imagino un día sin pensarte.`,
+`Hay algo en tu risa que me desordena sin permiso ni aviso, y me dan ganas de coleccionarla en horas infinitas.`,
+`No recuerdo el momento preciso en que pasó, pero de pronto eras lo único que quería cerca todo el tiempo, siempre.`,
+`Me gustas tanto que duele un poco no tenerte ya compartiendo el mismo aire, las mismas mañanas lentas.`,
+`No sé cómo lo hacés, pero me dan ganas de compartir contigo hasta las horas más aburridas del día.`,
+`Me gustas de una manera que no explica calendarios ni razones, solo quiero vivirlo todo a tu ritmo.`,
+`Tu sonrisa me desarma sin aviso y lo único que deseo es verte sonreír durante horas a mi lado.`,
+`Me gustas tanto que a veces me distraigo pensando en cómo sería rozarte la mano “sin querer” durante una tarde larga juntos.`,
+`No sé desde qué momento empezaste a volverme loco, pero ahora solo quiero horas contigo para ver si esa mirada tuya termina en un beso robado.`,
+`Hay algo en vos que me acelera el pulso suave y me hace querer compartir horas enteras donde el roce sea cada vez menos accidental.`,
+`No recuerdo el día exacto en que me atrapaste, pero quiero perderme en ratos largos contigo donde las miradas se vuelvan caricias sin palabras.`,
+`Me gustas desde esta orilla lejana donde cada kilómetro se siente como un latido extra, y cuento las horas como quien recoge estrellas para dárselas.`,
+`La distancia dibuja tu silueta en el aire y yo la sigo con los ojos cerrados, esperando el momento en que el mapa se doble y nos una.`,
+`No sé desde qué huso horario empezaste a ser mía, pero cada amanecer aquí es un paso más cerca de despertarme con tu luz al lado.`,
+`La distancia me enseña a quererte en diferido, como una película que pauso para saborear cada escena, contando fotogramas hasta el reencuentro.`,
+`Cada hora que pasa sin verte es un pétalo que arranco de un calendario imaginario, y el último será el primero en que te toque de verdad.`,
+`La espera sabe a café que se enfría despacio, amargo al principio, dulce cuando pienso en el sorbo que daremos juntos, y el reloj cuenta granos de arena que ya huelen a tu perfume.`,
+`La cuenta regresiva no es de números, es de semáforos que cambian en ciudades ajenas, verde, verde, verde… hasta que el último sea tu abrazo.`,
+`Hay un código de estrellas que parpadea solo para mí desde tu cielo, yo lo descifro letra por letra cada noche, y las horas son solo el tiempo que tarda la luz en llegar a mis ojos.`,
+`Me gustas como el silencio que existe antes de que nazca la primera palabra del universo, un vacío que no pide nada, pero que ya contiene todo lo que podría ser dicho, y yo solo quiero habitar ese silencio contigo eternamente.`,
+`Hay en vos una eternidad que cabe en un parpadeo, el tiempo se dobla sobre sí mismo cuando pienso en tu forma de estar, y mis escritos es solo el intento humilde de medir lo inconmensurable`,
+`Me gustas como el horizonte que nunca se alcanza, pero que da sentido al caminar, al respirar, al seguir existiendo, porque saber que estás allá hace que cada paso sea un acto de fe.`,
+`Eres la pausa entre dos respiraciones del universo, ese espacio donde nada ocurre y todo es posible, y mi corazón late solo para ocupar esa pausa contigo.`,
+`Eres el bandoneón que suspira en una milonga olvidada de la pampa, donde el acorde se estira como el horizonte sin fin, y mi gusto por vos es esa nota que vibra sola, sabiendo que algún día bailaremos el mismo compás.`,
+`Me gustas como el tango que nace en el arrabal y cruza el río sin pedir permiso, una pregunta existencial que no busca respuesta sino eco, y mi corazón late al ritmo de esa pregunta, esperando el día en que bailemos sin distancia de por medio.`,
+`Quiero abrazarte tan fuerte cuando te vea, que mi corazón pueda hablarle al tuyo sin necesidad de palabras. Quiero mirarte, acariciarte el rostro y decirte que conocerte fue, sin duda alguna, la mayor suerte de mi vida.`
+];
+
+const envelopesContainer = document.getElementById('envelopes');
+const messageEl = document.getElementById('message');
+const countEl = document.getElementById('count');
+const resetBtn = document.getElementById('resetBtn');
+
+let remaining = [];
+
+function shuffle(a){
+  return a.sort(()=>Math.random()-0.5);
+}
+
+function render(){
+  envelopesContainer.innerHTML='';
+  remaining = shuffle([...messages]);
+  for(let i=0;i<messages.length;i++){
+    const e=document.createElement('div');
+    e.className='envelope';
+    e.textContent='✉️';
+    e.onclick=()=>open(e);
+    envelopesContainer.appendChild(e);
+  }
+  update();
+}
+
+function open(env){
+  if(!remaining.length) return;
+  env.classList.add('opened');
+  animate(remaining.pop());
+  update();
+}
+
+function animate(text){
+  messageEl.textContent='';
+  let i=0;
+  (function type(){
+    if(i<text.length){
+      messageEl.textContent+=text[i++];
+      setTimeout(type,14);
+    }
+  })();
+}
+
+function update(){
+  countEl.textContent=`Cartas restantes: ${remaining.length}`;
+}
+
+resetBtn.onclick=()=>{
+  messageEl.textContent='Haz clic en un sobre para descubrir lo que me gusta de vos.';
+  render();
+};
+
+render();
+
+const heartsContainer = document.querySelector('.hearts');
+
+function spawnHeart(){
+  const heart = document.createElement('div');
+  heart.className = 'heart';
+  heart.textContent = '❤';
+
+  const size = Math.random()*10 + 10;
+  heart.style.fontSize = size+'px';
+  heart.style.left = Math.random()*100+'%';
+  heart.style.animationDuration = (Math.random()*6 + 6)+'s';
+
+  heartsContainer.appendChild(heart);
+
+  setTimeout(()=>heart.remove(),12000);
+}
+
+setInterval(spawnHeart, 600);
+
+</script>
+
+</body>
+</html>
